@@ -1,0 +1,76 @@
+data:
+  train_path: "data/raw/train.csv"
+  later_path: "data/raw/later.csv"
+  holdout_path: "data/raw/holdout_features.csv"
+  findings_path: "reports/findings.yaml"
+
+features:
+  numeric:
+    - "hour"
+    - "nearby_offices"
+    - "temp_c"
+    - "rain_mm"
+    - "feeder_buses"
+    - "ticket_price_rs"
+  categorical:
+    - "day_type"
+    - "line"
+  target: "entries_per_hour"
+  drop_columns:
+    - "record_id"
+    - "date"
+    - "gate_count_end_of_hour"
+
+cleaning:
+  use_findings: true
+  drop_duplicates: true
+  normalize_text_columns:
+    - "day_type"
+    - "line"
+  canonical_mappings:
+    day_type:
+      weekday: "weekday"
+      weekend: "weekend"
+      holiday: "holiday"
+      hol: "holiday"
+      wee: "weekend"
+    line:
+      red line: "Red Line"
+      blue line: "Blue Line"
+      yellow line: "Yellow Line"
+  target_typo_policy: "divide_by_factor"
+  target_typo_gap_ratio: 3.0
+  target_typo_factor: 10
+
+training:
+  test_size: 0.2
+  random_state: 42
+
+models:
+  ridge:
+    type: "Ridge"
+    params:
+      alpha: 1.0
+  random_forest:
+    type: "RandomForestRegressor"
+    params:
+      n_estimators: 200
+      max_depth: 12
+      random_state: 42
+      n_jobs: -1
+  hist_gradient_boosting:
+    type: "HistGradientBoostingRegressor"
+    params:
+      max_iter: 200
+      learning_rate: 0.08
+      max_depth: 6
+      random_state: 42
+
+mlflow:
+  tracking_uri: "sqlite:///mlflow.db"
+  experiment_name: "mp011-metro-crowd"
+  registered_model_name: "mp011-metro-crowd-model"
+  champion_alias: "champion"
+
+artifacts:
+  model_path: "models/model.joblib"

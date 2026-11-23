@@ -1,17 +1,9 @@
-# MP011 findings --- fill in every value, keep every key.
-# The marking tool reads this file. Write null only where the comment says so.
-# Use the exact column names and group values from your data files.
-
-group_id: "G113"          # your group id, e.g. "G042"
-problem_id: "MP011"
-
-
+group_id: G113
+problem_id: MP011
 data_issues:
-  # For each of the 7 kinds: present: true or false.
-  # If present is false, leave the other values as null.
   leaking_column:
     present: true
-    column: "gate_count_end_of_hour"
+    column: gate_count_end_of_hour
   unit_mixup:
     present: false
     column: null
@@ -19,7 +11,7 @@ data_issues:
     factor: null
   sentinel_value:
     present: true
-    column: "feeder_buses"
+    column: feeder_buses
     value: 999
     count: 32
   duplicate_rows:
@@ -35,16 +27,15 @@ data_issues:
     count: 15
   spelling_variants:
     present: true
-    column: "day_type"
+    column: day_type
     true_levels: 3
 tracking:
-  experiment_name: null
-  best_run_id: null        # the MLflow run id of your v1 model
-  registered_model_name: null
-  champion_version: null
-
+  experiment_name: mp011-metro-crowd
+  best_run_id: aae43d72995245f9b963941afe86979e
+  registered_model_name: mp011-metro-crowd-model
+  champion_version: 1
 monitoring:
-  psi:                     # cleaned train.csv vs later.csv, 10 bins
+  psi:
     hour: null
     nearby_offices: null
     temp_c: null
@@ -52,11 +43,11 @@ monitoring:
     feeder_buses: null
     ticket_price_rs: null
   most_drifted_feature: null
-  mae_by_group:            # v1 on later.csv, per value of line
-    'Red Line': null
-    'Blue Line': null
-    'Yellow Line': null
+  mae_by_group:
+    Red Line: null
+    Blue Line: null
+    Yellow Line: null
   worst_served_group: null
-  mae_v1_on_check: null    # v1 on the last 30% of later.csv (by date)
-  mae_v2_on_check: null    # v2 on the same rows
-  decision: null           # promote or keep
+  mae_v1_on_check: null
+  mae_v2_on_check: null
+  decision: null

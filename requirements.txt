@@ -8,3 +8,5 @@ PyYAML==6.0.4
 pytest==9.2.0
 dvc==3.67.1
 mlflow==3.18.0
+
+httpx

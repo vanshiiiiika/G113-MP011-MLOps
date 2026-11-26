@@ -113,3 +113,73 @@ pytest -v
 4. Run training: `!PYTHONPATH=src python -m mp011.train --params params.yaml`.
 5. Run tests: `!pytest -v`.
 6. Download `mlflow.db`, `models/model.joblib`, and `reports/findings.yaml` back into your local repository before committing.
+
+## Stage 3: Model Deployment and MLOps
+
+### 1. FastAPI Application
+
+A REST API was developed using FastAPI to serve metro crowd predictions.
+
+**Endpoints:**
+- `GET /health` – Checks whether the API is running.
+- `POST /predict` – Accepts input features and returns the predicted metro station crowd level.
+
+The prediction endpoint integrates with the Stage 2 prediction pipeline through `predict_records()` and uses the trained model artifact.
+
+Input validation is implemented using Pydantic.
+
+### 2. Logging and Error Handling
+
+- JSON-formatted application logs are generated.
+- Prediction success and failure events are logged.
+- Logs are written to standard output for container monitoring.
+
+### 3. Docker Deployment
+
+A Docker image was created to package the FastAPI application, dependencies, source code, and trained model.
+
+**Docker image:** `mp011-api:1.0`
+
+The application runs inside a container on port `8000`.
+
+### 4. Kubernetes Deployment
+
+The application was deployed using Kubernetes.
+
+- Deployment name: `mp011-api`
+- Number of replicas: 4
+- Service name: `mp011-svc`
+- Service type: ClusterIP
+- Container port: `8000`
+- Readiness and liveness probes: `/health`
+
+All four application pods reached the Running and Ready state.
+
+### 5. Continuous Integration (GitHub Actions)
+
+A GitHub Actions workflow was configured to automatically run tests whenever changes are pushed to the `main` branch.
+
+The workflow:
+1. Checks out the repository.
+2. Sets up Python 3.12.
+3. Installs project dependencies.
+4. Executes the test suite using pytest.
+
+The latest GitHub Actions workflow completed successfully.
+
+### 6. Testing and Validation
+
+The following checks were performed:
+
+- API health endpoint tested successfully.
+- Prediction endpoint tested successfully.
+- Docker image built and container executed successfully.
+- Kubernetes deployment and service applied successfully.
+- All four Kubernetes pods reached Ready status.
+- Kubernetes service tested using port forwarding.
+- Automated test suite: **12 tests passed**.
+- GitHub Actions CI workflow: **Passed**.
+
+### Stage 3 Outcome
+
+The Metro Station Crowd Prediction project was integrated with the Stage 2 prediction pipeline and deployed through a FastAPI application packaged using Docker and orchestrated using Kubernetes. Automated testing and continuous integration were also configured using GitHub Actions.

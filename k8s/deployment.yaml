@@ -1,0 +1,33 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mp011-api
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: mp011-api
+  template:
+    metadata:
+      labels:
+        app: mp011-api
+    spec:
+      containers:
+        - name: mp011-api
+          image: mp011-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 10

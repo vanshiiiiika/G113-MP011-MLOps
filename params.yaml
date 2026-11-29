@@ -74,3 +74,4 @@ mlflow:
 
 artifacts:
   model_path: "models/model.joblib"
+  v1_model_path: "models/model_v1.joblib"

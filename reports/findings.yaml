@@ -33,21 +33,27 @@ tracking:
   experiment_name: mp011-metro-crowd
   best_run_id: aae43d72995245f9b963941afe86979e
   registered_model_name: mp011-metro-crowd-model
-  champion_version: 1
+  champion_version: 2
+  v1_run_id: aae43d72995245f9b963941afe86979e
+  v1_registry_version: 1
+  v1_model_path: models/model_v1.joblib
+  v2_run_id: 1e944667fe2b4ec38103b3167c7b9d9d
+  v2_registry_version: 2
+  v2_model_path: models/model.joblib
 monitoring:
   psi:
-    hour: null
-    nearby_offices: null
-    temp_c: null
-    rain_mm: null
-    feeder_buses: null
-    ticket_price_rs: null
-  most_drifted_feature: null
+    hour: 0.04518594232488142
+    nearby_offices: 0.037500887061708364
+    temp_c: 0.03458663789551846
+    rain_mm: 6.758593192162505
+    feeder_buses: 0.05405955721592883
+    ticket_price_rs: 0.07501174486079944
+  most_drifted_feature: rain_mm
   mae_by_group:
-    Red Line: null
-    Blue Line: null
-    Yellow Line: null
-  worst_served_group: null
-  mae_v1_on_check: null
-  mae_v2_on_check: null
-  decision: null
+    Blue Line: 269.29659141529913
+    Red Line: 296.87035859894166
+    Yellow Line: 577.5548196426605
+  worst_served_group: Yellow Line
+  mae_v1_on_check: 375.0846684926042
+  mae_v2_on_check: 313.2141005137025
+  decision: promote

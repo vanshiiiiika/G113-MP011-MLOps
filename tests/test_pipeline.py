@@ -20,6 +20,7 @@ from mp011.preprocess import (
     clean_training_data,
 )
 from mp011.train import train_and_select
+from mp011.monitor import population_stability_index, split_later_by_date
 
 
 def _make_fixture_df(n: int = 30) -> pd.DataFrame:
@@ -158,3 +159,37 @@ def test_train_and_select_mlflow_and_registry(tmp_path: Path) -> None:
     )
     preds = champion_model.predict(clean_features(df.iloc[:2]))
     assert len(preds) == 2
+
+
+def test_population_stability_index_is_finite() -> None:
+    reference = pd.Series([1.0, 2.0, 3.0, 4.0, 5.0])
+    drifted = pd.Series([10.0, 11.0, 12.0, 13.0, 14.0])
+
+    assert np.isfinite(population_stability_index(reference, drifted))
+    assert population_stability_index(reference, drifted) > 0.0
+
+
+def test_later_split_uses_date_order_and_70_percent() -> None:
+    later = pd.DataFrame(
+        {
+            "record_id": ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10"],
+            "date": [
+                "2026-08-10",
+                "2026-07-01",
+                "2026-08-01",
+                "2026-07-10",
+                "2026-08-20",
+                "2026-07-20",
+                "2026-08-30",
+                "2026-07-25",
+                "2026-07-15",
+                "2026-08-15",
+            ],
+        }
+    )
+
+    first_70, last_30 = split_later_by_date(later)
+
+    assert len(first_70) == 7
+    assert len(last_30) == 3
+    assert first_70["date"].is_monotonic_increasing

@@ -81,6 +81,8 @@ python -m mp011.train --params params.yaml
 
 This reads `params.yaml`, cleans `data/raw/train.csv`, trains 3 CPU-compatible models (`Ridge`, `RandomForestRegressor`, `HistGradientBoostingRegressor`), logs runs (including `data_sha256` and `val_mae`) to `sqlite:///mlflow.db`, registers the best model with alias `champion`, exports `models/model.joblib`, and updates `reports/findings.yaml`.
 
+Stage 4 keeps v1 in `models/model_v1.joblib`; `models/model.joblib` is v2, the champion loaded by the API.
+
 ### 5. View MLflow Experiments
 
 ```bash
@@ -183,3 +185,27 @@ The following checks were performed:
 ### Stage 3 Outcome
 
 The Metro Station Crowd Prediction project was integrated with the Stage 2 prediction pipeline and deployed through a FastAPI application packaged using Docker and orchestrated using Kubernetes. Automated testing and continuous integration were also configured using GitHub Actions.
+
+## Stage 4: Monitoring, Retraining, and Final Prediction
+
+Run the complete Stage 4 workflow with:
+
+```bash
+python -m mp011.monitor --params params.yaml
+```
+
+The workflow computes 10-bin PSI for every numeric model feature, measures v1 MAE separately by metro line, retrains v2 on cleaned training data plus the first 70% of `later.csv`, compares both models on the final 30%, and applies the 15% promotion rule. The workflow updates `reports/findings.yaml`, registers v2 in MLflow, and writes `predictions/holdout_predictions.csv`.
+
+### Stage 4 Results
+
+| Check | Result |
+|---|---|
+| Most drifted column (PSI, 10 bins) | `rain_mm` (PSI 6.76; all other columns < 0.08) |
+| v1 MAE on `later.csv` by line | Blue 269.3, Red 296.9, **Yellow 577.6** |
+| Worst-served group | `Yellow Line` |
+| v1 MAE on last 30% of `later.csv` | 375.08 |
+| v2 MAE on last 30% of `later.csv` | 313.21 (16.5% lower) |
+| Promotion rule (v2 at least 15% lower) | Met: **v2 promoted** to `@champion` (registry version 2) |
+| Holdout predictions | `predictions/holdout_predictions.csv`, 250 rows, from v2 |
+
+Note: the Stage 2 runs (`train.py`) were produced in Google Colab and the Stage 4 `v2_retrain` run (`monitor.py`) on a local Windows machine. The experiment's artifact location stored in `mlflow.db` is `/content/G113-MP011-MLOps/mlruns/1`, so logging new runs needs that path to be writable (as in Colab), or a fresh database.

@@ -74,3 +74,5 @@ def test_negative_feeder_buses():
     response = client.post("/predict", json=payload)
 
     assert response.status_code == 422
+
+
